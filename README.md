@@ -116,6 +116,22 @@ To verify that gains do not rely on training-coupled evaluators (ArcFace-W600K-R
 
 ---
 
+### 7. Dataset Filtering & Quality Control (`FaceCaptionMask-1M`)
+
+Due to the 5-page paper limit, full data-cleaning and statistical quality-control details were omitted from the submission and are summarized below:
+- **5-Stage Image Filtering** (applied on candidate portraits from `FaceCaptionHQ-4M`):
+  1. **Resolution filter**: discard images below `512×512`.
+  2. **Color & exposure filter**: remove grayscale, over-/under-exposed, and severely color-cast samples via channel std and gradient histograms.
+  3. **OCR watermark filter**: scan with OCR and discard images containing watermarks or overlaid text boxes.
+  4. **Single-face filter**: run face detection and discard multi-person / background-face portraits to prevent cross-identity entanglement.
+  5. **Photorealism filter**: remove cartoons, paintings, 3D renders, and sketches via LBP texture & style filtering.
+- **Mask Pipeline Quality Control**: `Qwen-VL` short captions (<=10 words) -> `spaCy` noun-phrase extraction -> `YOLO-World` zero-shot detection (filtering boxes with confidence `< 0.1`) -> `SAM` instance masks + `BiSeNet` 19-class facial-part / face-only masks.
+- **Quantitative Quality Verification**: Evaluated against `CelebV-Text`, `CelebA-Dialog`, `MM-CelebA`, `LAION-Face`, `FaceCaption-15M`, and `FaceCaptionHQ-3M/4M` on **BRISQUE** (image distortion, lower is better), **CLIP-IQA** (perceptual quality, higher is better), **Unique 4-grams** (text diversity), and **CLIP-T** (image-text alignment on 10,000 sampled pairs). Furthermore, the **Unsplash-Face** 400-ID benchmark is a 100% external out-of-domain evaluation set.
+
+![Dataset Quality Control](assets/fig-dataset-qc.png)
+
+---
+
 ## Anonymous Dataset Release
 
 [FaceCaptionMask-1M](https://huggingface.co/datasets/anonymous-user-2025/FaceCaptionMask-1M)
